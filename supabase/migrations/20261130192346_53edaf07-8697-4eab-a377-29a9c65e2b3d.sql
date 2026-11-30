@@ -1,0 +1,1 @@
+CREATE POLICY "Visitors cannot read projects" ON public."Project" FOR SELECT TO anon, authenticated USING (false);
