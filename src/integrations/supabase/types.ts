@@ -19,7 +19,7 @@ export type Database = {
           event_name: string
           fbclid: string | null
           id: string
-          metadata: Json
+          metadata: NonNullable<Json>
           occurred_at: string
           page_path: string | null
           session_id: string
@@ -27,11 +27,12 @@ export type Database = {
           utm_medium: string | null
           utm_source: string | null
         }
+        ComputedFields: never
         Insert: {
           event_name: string
           fbclid?: string | null
           id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           occurred_at?: string
           page_path?: string | null
           session_id: string
@@ -43,7 +44,7 @@ export type Database = {
           event_name?: string
           fbclid?: string | null
           id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           occurred_at?: string
           page_path?: string | null
           session_id?: string
@@ -67,6 +68,7 @@ export type Database = {
           updatedAt: string
           viewCount: number
         }
+        ComputedFields: never
         Insert: {
           authorId: string
           content: string
@@ -119,6 +121,7 @@ export type Database = {
           slug: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           afterImageUrl?: string | null
           beforeImageUrl?: string | null
@@ -156,6 +159,7 @@ export type Database = {
           key: string
           value: string
         }
+        ComputedFields: never
         Insert: {
           key: string
           value: string
@@ -171,6 +175,7 @@ export type Database = {
           id: number
           name: string
         }
+        ComputedFields: never
         Insert: {
           id?: number
           name: string
@@ -186,6 +191,7 @@ export type Database = {
           postId: number
           tagId: number
         }
+        ComputedFields: never
         Insert: {
           postId: number
           tagId: number
@@ -219,6 +225,7 @@ export type Database = {
           password: string
           role: string
         }
+        ComputedFields: never
         Insert: {
           createdAt?: string
           email: string
