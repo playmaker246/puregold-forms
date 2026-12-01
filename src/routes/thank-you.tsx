@@ -1,10 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-type Search = { name?: string | undefined; form?: string | undefined };
+type Search = { form?: string | undefined };
 
 export const Route = createFileRoute("/thank-you")({
   validateSearch: (search: Record<string, unknown>): Search => ({
-    name: typeof search["name"] === "string" ? search["name"].slice(0, 80) : undefined,
     form: typeof search["form"] === "string" ? search["form"].slice(0, 40) : undefined,
   }),
   head: () => ({

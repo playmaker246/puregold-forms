@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CUSTOM_QUANTITY, expressPrintingForm } from "./forms";
+import { CUSTOM_QUANTITY, expressPrintingForm, expressQuantityChoices } from "./forms";
 
 export const expressAnswersSchema = z
   .object({
@@ -18,6 +18,12 @@ export const expressAnswersSchema = z
     }
   })
   .superRefine((answers, ctx) => {
+    const choices = expressQuantityChoices[answers.needPrinted] ?? [];
+    if (!choices.includes(answers.quantityChoice)) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["quantityChoice"], message: "Please choose a valid quantity for this product." });
+    }
+  })
+  .superRefine((answers, ctx) => {
     if (answers.quantityChoice === CUSTOM_QUANTITY && !answers.quantity) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["quantity"], message: "Please enter the quantity you need." });
     }
@@ -26,8 +32,20 @@ export const expressAnswersSchema = z
     ...answers,
     otherPrinted: answers.needPrinted === "Other" ? answers.otherPrinted ?? "" : "",
     quantity: answers.quantityChoice === CUSTOM_QUANTITY ? answers.quantity ?? "" : "",
-    quantityChoice: answers.needPrinted === "Other" ? `${CUSTOM_QUANTITY}` : answers.quantityChoice,
+    quantityChoice: answers.quantityChoice,
   }));
+
+export function buildExpressWhatsappMessage(answers: Record<string, string>) {
+  const product = answers["needPrinted"] ?? "";
+  const selectedQuantity = answers["quantityChoice"] ?? "";
+  const quantity = selectedQuantity === CUSTOM_QUANTITY
+    ? (answers["quantity"] ?? "").trim()
+    : selectedQuantity.replace(" (Most Popular ⭐)", "");
+  const customRequest = product === "Other"
+    ? ` My custom request is: ${(answers["otherPrinted"] ?? "").trim()}.`
+    : "";
+  return `Hello PureGold Prints, I just submitted a request. My name is ${(answers["name"] ?? "").trim()}. I need ${product} - Quantity: ${quantity}.${customRequest}`;
+}
 
 export function expressScreenError(answers: Record<string, string>, fieldIds: string[]) {
   const result = expressAnswersSchema.safeParse(answers);

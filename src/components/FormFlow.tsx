@@ -2,12 +2,13 @@ import { useMemo, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { formScreens, optionsFor, type FormConfig, type FormField } from "@/lib/forms";
-import { expressScreenError } from "@/lib/express-validation";
+import { buildExpressWhatsappMessage, expressScreenError } from "@/lib/express-validation";
 import { Button } from "@/components/ui/button";
 import { submitLead } from "@/lib/submit.functions";
 import { logFormEvent } from "@/lib/form-events";
 
 const OTHER = "__other__";
+const TEAM_WHATSAPP = "2348033794953";
 
 export function FormFlow({ config }: { config: FormConfig }) {
   const navigate = useNavigate();
@@ -89,9 +90,15 @@ export function FormFlow({ config }: { config: FormConfig }) {
       return;
     }
     setSending(true);
+    const whatsappWindow = config.slug === "express-printing" ? window.open("about:blank", "_blank") : null;
+    if (whatsappWindow) {
+      whatsappWindow.opener = null;
+      if (whatsappWindow.document.body) whatsappWindow.document.body.textContent = "Opening WhatsApp…";
+    }
     try {
       const res = await submit({ data: { slug: config.slug, answers } });
       if (!res.ok) {
+        whatsappWindow?.close();
         setError(res.error);
         return;
       }
@@ -105,18 +112,20 @@ export function FormFlow({ config }: { config: FormConfig }) {
         content_category: "Lead Form",
       });
       if (config.slug === "express-printing") {
-        navigate({
-          to: "/express-printing/thank-you",
-          search: {
-            name: answers["name"] ?? "",
-            product: answers["needPrinted"] === "Other" ? (answers["otherPrinted"] ?? "") : (answers["needPrinted"] ?? ""),
-            quantity: answers["quantityChoice"] === "Custom quantity" ? (answers["quantity"] ?? "") : (answers["quantityChoice"] ?? ""),
-          },
-        });
+        const message = buildExpressWhatsappMessage(answers);
+        const whatsappUrl = `https://wa.me/${TEAM_WHATSAPP}?text=${encodeURIComponent(message)}`;
+        if (whatsappWindow && !whatsappWindow.closed) {
+          whatsappWindow.location.replace(whatsappUrl);
+        } else {
+          window.location.assign(whatsappUrl);
+          return;
+        }
+        navigate({ to: "/express-printing/thank-you" });
       } else {
-        navigate({ to: "/thank-you", search: { name: res.name, form: config.slug } });
+        navigate({ to: "/thank-you", search: { form: config.slug } });
       }
     } catch (e) {
+      whatsappWindow?.close();
       console.error(e);
       setError("Something went wrong. Please try again.");
     } finally {

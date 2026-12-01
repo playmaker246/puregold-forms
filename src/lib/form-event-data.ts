@@ -33,7 +33,7 @@ function attributionToken(value: string | null, limit: number): string | null {
 export function buildFormEvent(eventName: string, sessionId: string, href: string) {
   if (!isFormEventName(eventName) || !SESSION_PATTERN.test(sessionId)) return null;
   const url = new URL(href);
-  if (url.pathname !== "/printing" && url.pathname !== "/packaging") return null;
+  if (url.pathname !== "/printing" && url.pathname !== "/packaging" && url.pathname !== "/express-printing") return null;
   return {
     session_id: sessionId,
     event_name: eventName,

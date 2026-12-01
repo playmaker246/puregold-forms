@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { forms } from "./forms";
+import { answersForSubmission, forms } from "./forms";
 import { expressAnswersSchema } from "./express-validation";
 
 const SPREADSHEET_IDS = {
@@ -27,6 +27,7 @@ export const submitLead = createServerFn({ method: "POST" })
       }
       answers = validated.data;
     }
+    answers = answersForSubmission(config, answers);
 
     const name = (answers["name"] ?? "").trim();
     const whatsapp = (answers["whatsapp"] ?? "").trim();
@@ -76,5 +77,5 @@ export const submitLead = createServerFn({ method: "POST" })
       console.error("Team notification failed", e);
     }
 
-    return { ok: true as const, name };
+    return { ok: true as const };
   });

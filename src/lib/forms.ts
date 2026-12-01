@@ -207,7 +207,7 @@ export const packagingForm: FormConfig = {
   ],
 };
 
-export const CUSTOM_QUANTITY = "Custom quantity";
+export const CUSTOM_QUANTITY = "Custom Quantity";
 
 export const expressPrintingForm: FormConfig = {
   slug: "express-printing",
@@ -223,7 +223,7 @@ export const expressPrintingForm: FormConfig = {
     { id: "quantityChoice", label: "What quantity do you need?", type: "select", screen: 2 },
     {
       id: "quantity",
-      label: "Enter your quantity",
+      label: "Please enter your exact quantity",
       type: "text",
       placeholder: "e.g. 250",
       showIfEquals: { field: "quantityChoice", value: CUSTOM_QUANTITY },
@@ -235,17 +235,17 @@ export const expressPrintingForm: FormConfig = {
 };
 
 export const expressQuantityChoices: Record<string, string[]> = {
-  Stickers: ["50", "100", "250", "500", "1,000", CUSTOM_QUANTITY],
-  "Business Cards": ["100", "250", "500", "1,000", "2,000", CUSTOM_QUANTITY],
-  "Flyers/Posters": ["100", "250", "500", "1,000", CUSTOM_QUANTITY],
-  Banners: ["1", "2", "5", "10", "25", CUSTOM_QUANTITY],
-  "Branded Shirts": ["5", "10", "25", "50", CUSTOM_QUANTITY],
-  Other: [CUSTOM_QUANTITY],
+  Stickers: ["100 pcs", "250 pcs (Most Popular ⭐)", "500 pcs", CUSTOM_QUANTITY],
+  "Business Cards": ["100 pcs", "250 pcs (Most Popular ⭐)", "500 pcs", CUSTOM_QUANTITY],
+  "Flyers/Posters": ["100 pcs", "250 pcs (Most Popular ⭐)", "500 pcs", CUSTOM_QUANTITY],
+  Banners: ["1 pc", "2 pcs (Most Popular ⭐)", "5 pcs", CUSTOM_QUANTITY],
+  "Branded Shirts": ["5 pcs", "10 pcs (Most Popular ⭐)", "25 pcs", CUSTOM_QUANTITY],
+  Other: ["50 pcs", "100 pcs (Most Popular ⭐)", "250 pcs", CUSTOM_QUANTITY],
 };
 
 export function optionsFor(config: FormConfig, field: FormField, answers: Record<string, string>): string[] {
   if (config.slug === "express-printing" && field.id === "quantityChoice") {
-    return expressQuantityChoices[answers["needPrinted"] ?? ""] ?? [CUSTOM_QUANTITY];
+    return expressQuantityChoices[answers["needPrinted"] ?? ""] ?? [];
   }
   return field.options ?? [];
 }
@@ -263,11 +263,27 @@ export function visibleFields(config: FormConfig, answers: Record<string, string
 export function formScreens(config: FormConfig, answers: Record<string, string>) {
   const fields = visibleFields(config, answers);
   if (config.slug !== "express-printing") return chunkFields(fields);
-  return [1, 2, 3].map((screen) => fields.filter((f) => f.screen === screen));
+  return [1, 2, 3].map((screen) => {
+    const screenFields = fields.filter((f) => f.screen === screen);
+    if (screen !== 2) return screenFields;
+    const displayOrder = ["needPrinted", "quantityChoice", "quantity", "otherPrinted"];
+    return displayOrder
+      .map((id) => screenFields.find((field) => field.id === id))
+      .filter((field): field is FormField => field !== undefined);
+  });
 }
 
 export function chunkFields(fields: FormField[], size = 2) {
   const out: FormField[][] = [];
   for (let i = 0; i < fields.length; i += size) out.push(fields.slice(i, i + size));
   return out;
+}
+
+export function answersForSubmission(config: FormConfig, answers: Record<string, string>) {
+  const visibleIds = new Set(visibleFields(config, answers).map((field) => field.id));
+  return Object.fromEntries(
+    config.fields
+      .filter((field) => visibleIds.has(field.id))
+      .map((field) => [field.id, answers[field.id] ?? ""]),
+  );
 }

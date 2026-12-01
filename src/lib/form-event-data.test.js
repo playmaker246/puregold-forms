@@ -29,6 +29,20 @@ describe("private funnel events", () => {
     expect(row).toEqual({ session_id: sessionId, event_name: "form_submit", page_path: "/printing", utm_source: "facebook", utm_medium: "paid_social", utm_campaign: "october_launch", fbclid: "IwABCdef_test", metadata: {} });
   });
 
+  test("accepts Express funnel events while excluding names and answers from the analytics row", () => {
+    const row = buildFormEvent("form_screen_1_complete", sessionId, "https://forms.test/express-printing?name=Jane&needPrinted=Stickers&quantity=250%20pcs");
+    expect(row).toEqual({
+      session_id: sessionId,
+      event_name: "form_screen_1_complete",
+      page_path: "/express-printing",
+      utm_source: null,
+      utm_medium: null,
+      utm_campaign: null,
+      fbclid: null,
+      metadata: {},
+    });
+  });
+
   test("rejects contact-like attribution, arbitrary paths and nonanonymous session IDs", () => {
     const row = buildFormEvent("form_submit", sessionId, "https://forms.test/packaging?utm_source=Jane%20Doe&utm_medium=jane%40example.com&utm_campaign=08030000000");
     expect(row?.utm_source).toBeNull();
