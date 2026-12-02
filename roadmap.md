@@ -6,5 +6,6 @@
 - [x] Add insert-only Supabase funnel events and privacy-safe logging for both forms.
 - [x] Test event validation, access restrictions and successful form flows.
 - [x] Packaging form conversion improvements: intro reassurance, per-step progress messages, new button labels, final-button notes, packaging thank-you line. Verified both branches; test rows removed.
-- [ ] Add product-specific Express Printing quantity choices, custom quantity entry, WhatsApp handoff after save, and updated confirmation copy; verify without sending a live submission.
-- [ ] Review current form flows for concrete user-impacting issues and fix verified regressions.
+- [x] Add product-specific Express Printing quantity choices, custom quantity entry, WhatsApp handoff after save, and updated confirmation copy; verify without sending a live submission.
+- [x] Review current form flows for concrete user-impacting issues and fix verified regressions.
+- [x] Confirm existing Supabase security rules preserve owner access to form analytics and normal project editing; change only if access is blocked.
